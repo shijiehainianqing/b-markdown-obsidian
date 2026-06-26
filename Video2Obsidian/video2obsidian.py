@@ -4,10 +4,38 @@ Video2Obsidian - B站视频自动转录并生成Obsidian笔记
 """
 import os
 import sys
+
+# ============ 禁用SSL验证（必须在所有网络库导入之前设置）============
+os.environ['HF_HUB_DISABLE_SSL_VERIFY'] = '1'
+os.environ['PYTHONHTTPSVERIFY'] = '0'
+os.environ['CURL_CA_BUNDLE'] = ''
+os.environ['REQUESTS_CA_BUNDLE'] = ''
+os.environ['SSL_CERT_FILE'] = ''
+os.environ['SSL_CERT_DIR'] = ''
+
+import ssl
+ssl._create_default_https_context = ssl._create_unverified_context
+
+# 禁用urllib3的SSL警告
+try:
+    import urllib3
+    urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+except:
+    pass
+
+# 禁用requests的SSL验证
+try:
+    import requests
+    from requests.adapters import HTTPAdapter
+    from urllib3.util.retry import Retry
+    # 后续创建session时会设置verify=False
+except:
+    pass
+
+# ============ 常规导入 ============
 import json
 import re
 import time
-import ssl
 import ctypes
 import threading
 import subprocess
@@ -349,12 +377,22 @@ def transcribe_audio(audio_path, cfg):
     add_log(f"加载模型: {model_size} ({device}/{compute_type})")
     t_load = time.time()
     
+    model = None
+    # 优先使用本地模型（避免SSL问题）
     try:
-        model = WhisperModel(model_size, device=device, compute_type=compute_type)
-    except Exception as e:
-        add_log(f"GPU加载失败({str(e)[:80]})，切换到CPU模式...")
-        set_status("loading", "加载模型(CPU模式)...", 35)
-        model = WhisperModel(model_size, device='cpu', compute_type='int8')
+        model = WhisperModel(model_size, device=device, compute_type=compute_type, local_files_only=True)
+        add_log("使用本地缓存模型加载成功")
+    except Exception as e1:
+        add_log(f"本地模型加载失败({str(e1)[:60]})，尝试下载...")
+        try:
+            model = WhisperModel(model_size, device=device, compute_type=compute_type)
+        except Exception as e2:
+            add_log(f"GPU模式加载失败({str(e2)[:80]})，切换到CPU模式...")
+            set_status("loading", "加载模型(CPU模式)...", 35)
+            try:
+                model = WhisperModel(model_size, device='cpu', compute_type='int8', local_files_only=True)
+            except:
+                model = WhisperModel(model_size, device='cpu', compute_type='int8')
     
     add_log(f"模型加载完成 ({time.time()-t_load:.1f}s)")
     set_status("transcribing", "开始转录...", 40)
@@ -830,8 +868,13 @@ def open_edge_window(port, width=520, height=550, hidden=False):
         WINDOW_VISIBLE = True
         return
     
+    # 使用独立的用户数据目录，避免影响用户正常的Edge（包括插件、Cookie等）
+    edge_profile_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'edge_profile')
+    os.makedirs(edge_profile_dir, exist_ok=True)
+    
     cmd = [edge_exe, f'--app={url}', f'--window-size={width},{height}',
-           '--no-first-run', '--no-default-browser-check', '--disable-extensions',
+           '--no-first-run', '--no-default-browser-check',
+           f'--user-data-dir={edge_profile_dir}',
            '--new-window']
     
     add_log(f"启动Edge窗口: {url}")

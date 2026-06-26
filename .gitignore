@@ -41,3 +41,6 @@ Desktop.ini
 # 自动生成的启动脚本（会根据本地路径生成）
 Video2Obsidian/silent_start.vbs
 Video2Obsidian/start.bat
+
+# Edge独立配置目录（程序自动生成，不上传）
+Video2Obsidian/edge_profile/
