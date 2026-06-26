@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+
+# 虚拟环境
+venv/
+env/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 临时文件
+*.log
+*.tmp
+temp/
+C_temp_audio/
+
+# 模型文件（较大，不上传）
+models/
+*.pt
+*.bin
+
+# 配置文件（可能包含本地路径）
+Video2Obsidian/config.json
+
+# 系统文件
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# 自动生成的启动脚本（会根据本地路径生成）
+Video2Obsidian/silent_start.vbs
+Video2Obsidian/start.bat

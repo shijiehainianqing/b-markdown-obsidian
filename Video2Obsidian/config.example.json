@@ -1,0 +1,16 @@
+{
+    "obsidian_vault": "C:\\Users\\YourName\\Documents\\Obsidian Vault\\bilbili",
+    "ffmpeg_path": "D:\\path\\to\\ffmpeg.exe",
+    "whisper_model": "small",
+    "device": "cuda",
+    "compute_type": "float16",
+    "language": "zh",
+    "hotkey": "ctrl+q",
+    "temp_dir": "C:\\temp_audio",
+    "nvidia_cuda_path": "",
+    "autostart": true,
+    "start_hidden": true,
+    "window_width": 520,
+    "window_height": 520,
+    "port": 17890
+}
